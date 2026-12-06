@@ -1,8 +1,8 @@
 # Lychee link checker configuration.
-# Local builds run in offline mode: only internal links and anchors are checked,
-# so a flaky external site cannot block a deploy.
+# The internal-link job runs with --offline: only local links and anchors are
+# checked, so a flaky external site cannot block a deploy. The weekly job runs
+# against the live site without --offline.
 
-offline = true
 no_progress = true
 include_fragments = true
 max_retries = 2
