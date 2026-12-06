@@ -1,0 +1,16 @@
+[
+  {
+    "id": "ai-search",
+    "name": "AI search visibility",
+    "short": "Get cited by ChatGPT and AI Overviews",
+    "description": "How answer engines choose sources, and how to make your pages the ones they quote.",
+    "pillar": "how-to-get-cited-by-chatgpt-and-ai-overviews"
+  },
+  {
+    "id": "content-strategy",
+    "name": "Content strategy",
+    "short": "Turn articles into pipeline",
+    "description": "Briefs, audits, and editorial decisions that make content do commercial work.",
+    "pillar": "why-your-b2b-blog-gets-traffic-but-no-pipeline"
+  }
+]

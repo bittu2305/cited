@@ -1,0 +1,158 @@
+---
+import { getCollection } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import IconRss from "@/assets/icons/IconRss.svg";
+import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Socials from "@/components/Socials.astro";
+import Card from "@/components/Card.astro";
+import LinkButton from "@/components/LinkButton.astro";
+import { getSortedPosts } from "@/utils/getSortedPosts";
+import { clusters } from "@/data/clusters";
+import { useTranslations } from "@/i18n";
+import config from "@/config";
+
+const { socials, posts: postsConfig } = config;
+
+const locale = Astro.currentLocale ?? config.site.lang;
+const t = useTranslations(locale);
+
+const posts = await getCollection("posts");
+const sortedPosts = getSortedPosts(posts);
+const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
+const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
+const homePath = getRelativeLocaleUrl(locale, "");
+
+const topics = clusters.map(cluster => ({
+  ...cluster,
+  count: sortedPosts.filter(({ data }) => data.cluster === cluster.id).length,
+}));
+---
+
+<Layout>
+  <Header />
+  <main
+    id="main-content"
+    data-layout="index"
+    data-home-path={homePath}
+    class="app-layout my-1"
+  >
+    <section id="hero" class="border-border border-b pt-10 pb-8">
+      <p
+        class="text-muted-foreground mb-3 text-xs font-semibold tracking-[0.18em] uppercase"
+      >
+        AI search visibility, minus the hype
+      </p>
+      <h1 class="my-3 max-w-2xl text-4xl leading-tight font-bold sm:text-5xl">
+        Be the sentence AI answers with.
+      </h1>
+      <p class="mt-4 max-w-2xl text-lg">
+        Practical guides on getting cited by ChatGPT and Google AI Overviews,
+        plus the content strategy that turns those citations into pipeline.
+      </p>
+      <p class="text-muted-foreground mt-3 max-w-2xl">
+        No growth hacks. No 30-day promises. Just the mechanics of how answer
+        engines choose a source, and how to write for them without writing junk.
+      </p>
+      <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <a
+          target="_blank"
+          href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}rss.xml`}
+          class="hover:text-accent inline-flex items-center gap-1.5 text-sm"
+          aria-label="RSS Feed"
+          title="RSS Feed"
+        >
+          <IconRss width={16} height={16} class="stroke-accent stroke-2" />
+          RSS
+        </a>
+        {
+          socials.length > 0 && (
+            <div class="flex items-center gap-2 text-sm">
+              <span class="text-muted-foreground">Elsewhere:</span>
+              <Socials />
+            </div>
+          )
+        }
+      </div>
+    </section>
+
+    <section id="topics" class="border-border border-b py-10">
+      <h2 class="text-2xl font-semibold tracking-wide">Start here</h2>
+      <div class="mt-5 grid gap-4 sm:grid-cols-2">
+        {
+          topics.map(topic => (
+            <a
+              href={getRelativeLocaleUrl(locale, `topics/${topic.id}`)}
+              class="border-border bg-muted/40 hover:border-accent group rounded-lg border p-5 no-underline transition-colors"
+            >
+              <span class="text-accent text-sm font-semibold">
+                {topic.count} {topic.count === 1 ? "article" : "articles"}
+              </span>
+              <h3 class="text-foreground group-hover:text-accent mt-1 text-lg font-semibold">
+                {topic.name}
+              </h3>
+              <p class="text-muted-foreground mt-1 text-sm">{topic.short}</p>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    {
+      featuredPosts.length > 0 && (
+        <section
+          id="featured"
+          class:list={[
+            "pt-12 pb-6",
+            { "border-border border-b": recentPosts.length > 0 },
+          ]}
+        >
+          <h2 class="text-2xl font-semibold tracking-wide">
+            {t.home.featured}
+          </h2>
+          <ul>
+            {featuredPosts.map(data => (
+              <Card variant="h3" {...data} />
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    {
+      recentPosts.length > 0 && (
+        <section id="recent-posts" class="pt-12 pb-6">
+          <h2 class="text-2xl font-semibold tracking-wide">
+            {t.home.recentPosts}
+          </h2>
+          <ul>
+            {recentPosts.slice(0, postsConfig.perIndex).map(data => (
+              <Card variant="h3" {...data} />
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <div class="my-8 text-center">
+      <LinkButton href={getRelativeLocaleUrl(locale, "posts")}>
+        {t.home.allPosts}
+        <IconArrowRight class="inline-block rtl:-rotate-180" />
+      </LinkButton>
+    </div>
+  </main>
+  <Footer />
+</Layout>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const indexLayout = (document.querySelector("#main-content") as HTMLElement)
+      ?.dataset;
+    const baseRoot = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+    if (indexLayout?.layout) {
+      sessionStorage.setItem("backUrl", indexLayout.homePath ?? baseRoot);
+    }
+  });
+</script>

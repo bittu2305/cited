@@ -1,0 +1,74 @@
+---
+// Rendered on each post page, after the share links and before the
+// previous/next links. Add comments, a newsletter form or an author bio
+// here; use `post` to skip some posts. This file is yours: AstroPaper
+// never changes it after release.
+import type { CollectionEntry } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { getCluster } from "@/data/clusters";
+import config from "@/config";
+
+type Props = {
+  post: CollectionEntry<"posts">;
+};
+
+const { post } = Astro.props;
+const { faq, cluster: clusterId, pillar } = post.data;
+const cluster = getCluster(clusterId);
+const locale = Astro.currentLocale ?? config.site.lang;
+
+const faqJson = faq.length
+  ? {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faq.map(item => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.a,
+        },
+      })),
+    }
+  : null;
+---
+
+{
+  cluster && (
+    <p class="text-muted-foreground mt-6 text-sm">
+      Filed under{" "}
+      <a
+        href={getRelativeLocaleUrl(locale, `topics/${cluster.id}`)}
+        class="text-accent underline decoration-dashed underline-offset-4"
+      >
+        {cluster.name}
+      </a>
+      {pillar ? " · pillar guide" : ""}
+    </p>
+  )
+}
+
+{
+  faq.length > 0 && (
+    <section class="border-border mt-8 rounded-lg border p-5 sm:p-6">
+      <h2 class="text-xl font-semibold">Common questions</h2>
+      <dl class="mt-4 space-y-4">
+        {faq.map(item => (
+          <div>
+            <dt class="font-medium">{item.q}</dt>
+            <dd class="text-muted-foreground mt-1">{item.a}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+{
+  faqJson && (
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(faqJson).replace(/</g, "\\u003c")}
+    />
+  )
+}
