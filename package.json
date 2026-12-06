@@ -10,6 +10,7 @@
     "dev": "astro dev",
     "build": "astro check && astro build && pagefind --site dist && node copy-pagefind.mjs",
     "preview": "astro preview",
+    "deploy:preview": "npm run build && wrangler pages deploy dist --project-name cited-preview --branch main --commit-dirty=true",
     "sync": "astro sync",
     "astro": "astro",
     "format:check": "prettier --check .",
@@ -46,6 +47,7 @@
     "prettier": "3.10.1",
     "prettier-plugin-astro": "0.14.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "^4.171.0"
   }
 }

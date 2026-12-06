@@ -2,7 +2,8 @@
 
 A static, Git-based publication about AI search visibility and content strategy. Built to publish without a server, a database, or a hosting bill, and to keep a human in the loop before anything goes live.
 
-- **Live domain:** https://cited.online
+- **Canonical domain:** https://cited.online (not connected yet)
+- **Preview:** https://cited-preview.pages.dev
 - **Engine:** Astro 7 + Astro Paper (MIT)
 - **Hosting:** Cloudflare Pages, free tier
 - **Content:** Markdown in Git, editable through Pages CMS
@@ -18,6 +19,7 @@ npm install
 npm run dev        # http://localhost:4321
 npm run build      # type check, build, index search
 npm run preview    # serve the production build
+npm run deploy:preview  # build and upload to Cloudflare Pages
 ```
 
 Requires Node 24 or newer.
