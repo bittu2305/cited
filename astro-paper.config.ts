@@ -6,7 +6,7 @@ export default defineAstroPaperConfig({
     title: "Cited",
     description:
       "Practical guides on AI search visibility, content strategy, and getting cited by ChatGPT and Google AI Overviews.",
-    author: "Your Name",
+    author: "Cited Editorial",
     profile: "https://cited.online/about/",
     ogImage: "default-og.jpg",
     lang: "en",
@@ -24,14 +24,12 @@ export default defineAstroPaperConfig({
     showBackButton: true,
     editPost: {
       enabled: true,
-      url: "https://github.com/your-username/cited/edit/main/",
+      url: "https://github.com/bittu2305/cited/edit/main/",
     },
     search: "pagefind",
     toc: true,
   },
   socials: [
-    { name: "x", url: "https://x.com/yourhandle" },
-    { name: "linkedin", url: "https://www.linkedin.com/in/yourhandle/" },
     { name: "mail", url: "mailto:hello@cited.online" },
   ],
   shareLinks: [
