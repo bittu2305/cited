@@ -10,7 +10,6 @@
     "dev": "astro dev",
     "build": "astro check && astro build && pagefind --site dist && node copy-pagefind.mjs",
     "preview": "astro preview",
-    "deploy:preview": "npm run build && wrangler pages deploy dist --project-name cited-preview --branch main --commit-dirty=true",
     "sync": "astro sync",
     "astro": "astro",
     "format:check": "prettier --check .",

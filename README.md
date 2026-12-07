@@ -2,8 +2,9 @@
 
 A static, Git-based publication about AI search visibility and content strategy. Built to publish without a server, a database, or a hosting bill, and to keep a human in the loop before anything goes live.
 
+- **Live site:** https://cited-4do.pages.dev (Cloudflare Pages, build on every push to `main`)
 - **Canonical domain:** https://cited.online (not connected yet)
-- **Preview:** https://cited-preview.pages.dev
+- **Editor:** https://app.pagescms.org/github/bittu2305/cited/main
 - **Engine:** Astro 7 + Astro Paper (MIT)
 - **Hosting:** Cloudflare Pages, free tier
 - **Content:** Markdown in Git, editable through Pages CMS
@@ -19,17 +20,16 @@ npm install
 npm run dev        # http://localhost:4321
 npm run build      # type check, build, index search
 npm run preview    # serve the production build
-npm run deploy:preview  # build and upload to Cloudflare Pages
 ```
 
 Requires Node 24 or newer.
 
-Before publishing, replace the placeholders in `astro-paper.config.ts`:
+Two identity items are still temporary:
 
-- `site.author` and `site.profile`
-- `features.editPost.url` (your GitHub repo)
-- social URLs
-- `mailto:` address
+- `site.author` is **Cited Editorial**. Replace it with the real name, bio, and links once decided.
+- The contact address in `site.profile` is a placeholder.
+
+`features.editPost.url` already points at `https://github.com/bittu2305/cited`.
 
 The canonical URL is `https://cited.online/`. If the domain changes, update `site.url` and redeploy.
 
@@ -66,12 +66,12 @@ DESIGN.md             Type, colour, layout, and UI sources
 title: "Article title"
 description: "Meta description, 140 to 160 characters"
 pubDatetime: 2026-12-05T09:00:00+05:30
-modDatetime: 2026-12-05T09:00:00+05:30   # optional, set on material updates
-featured: true                             # optional, shows in Featured
+modDatetime: 2026-12-05T09:00:00+05:30 # optional, set on material updates
+featured: true # optional, shows in Featured
 draft: false
 tags: ["AI search", "AEO"]
-cluster: "ai-search"                       # ai-search | content-strategy
-pillar: true                               # one pillar per cluster
+cluster: "ai-search" # ai-search | content-strategy
+pillar: true # one pillar per cluster
 keyword: "ai overviews"
 dek: "One sentence under the headline."
 faq:
@@ -87,12 +87,12 @@ faq:
 
 ### Option A: Pages CMS (recommended for daily editing)
 
-1. Push this repository to GitHub.
-2. Sign in at https://app.pagescms.org and connect the repository.
-3. Pages CMS reads `.pages.yml` and exposes three editors: Articles, Pages, Content queue.
-4. Every save is a commit. Cloudflare Pages rebuilds automatically.
+1. Open https://app.pagescms.org/github/bittu2305/cited/main.
+2. Pick **Articles** to edit a post, **Pages** for About, **Content queue** for the keyword backlog.
+3. Press **Save**. Pages CMS commits to `main`.
+4. Cloudflare Pages rebuilds and deploys in about two minutes.
 
-No OAuth worker, no database, no local Git needed. Media uploads go to `public/media/`.
+The project is already connected to the Pages CMS GitHub App, so no setup is left. No OAuth worker, no database, no local Git needed. Media uploads go to `public/media/`.
 
 ### Option B: Markdown directly
 
@@ -113,13 +113,13 @@ Create `src/content/posts/my-slug.md` with the frontmatter above, commit, push. 
 
 `.github/workflows/quality.yml` runs on every push and pull request:
 
-| Job | What it does | Fails the build |
-|---|---|---|
-| Build | `astro check`, production build, Pagefind index | Yes |
-| Lighthouse | Performance, accessibility, SEO thresholds | Yes |
-| Internal links | Lychee in offline mode, including anchors | Yes |
-| External links | Weekly crawl of the live site | No |
-| Screenshots | Desktop and mobile captures, uploaded as artifacts | No |
+| Job            | What it does                                       | Fails the build |
+| -------------- | -------------------------------------------------- | --------------- |
+| Build          | `astro check`, production build, Pagefind index    | Yes             |
+| Lighthouse     | Performance, accessibility, SEO thresholds         | Yes             |
+| Internal links | Lychee in offline mode, including anchors          | Yes             |
+| External links | Weekly crawl of the live site                      | No              |
+| Screenshots    | Desktop and mobile captures, uploaded as artifacts | No              |
 
 Thresholds live in `lighthouserc.json`. Link rules live in `lychee.toml`. Screenshot targets live in `scripts/screenshots.mjs`.
 
@@ -129,15 +129,19 @@ The `/status/` page is built from the queue and post collection, so a queue mism
 
 ## Deploy to Cloudflare Pages
 
-1. Push the repo to GitHub.
-2. Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git.
-3. Build command: `npm run build`
-4. Build output directory: `dist`
-5. Environment: `NODE_VERSION=24`
-6. Deploy, then add the custom domain `cited.online`.
-7. In Namecheap DNS, point the domain to Cloudflare nameservers (or add the CNAME Cloudflare gives you).
+Already deployed. The project is `cited` in the Cloudflare account `beuniques23@gmail.com`, connected to `bittu2305/cited` on `main`.
 
-Every push to `main` deploys. Pull requests get preview URLs.
+- Live URL: https://cited-4do.pages.dev
+- Build command: `npm run build`
+- Build output directory: `dist`
+- Environment: `NODE_VERSION=24`
+- Production branch: `main`
+
+Every push to `main` deploys. Pull requests get preview URLs on request.
+
+If the project ever needs rebuilding from scratch: Cloudflare dashboard → Workers & Pages → Create → Pages → Connect to Git, then reuse the settings above.
+
+Remaining launch step: add the custom domain `cited.online` in the Pages project, then point DNS at Cloudflare.
 
 ### Protect the status page
 
@@ -153,8 +157,8 @@ Add the property, then set `PUBLIC_GOOGLE_SITE_VERIFICATION` in Cloudflare Pages
 
 `src/data/clusters.json` currently defines two:
 
-1. **AI search visibility** (`ai-search`), pillar: *How to Get Cited by ChatGPT and Google AI Overviews*
-2. **Content strategy** (`content-strategy`), pillar: *Why Your B2B Blog Gets Traffic but No Pipeline*
+1. **AI search visibility** (`ai-search`), pillar: _How to Get Cited by ChatGPT and Google AI Overviews_
+2. **Content strategy** (`content-strategy`), pillar: _Why Your B2B Blog Gets Traffic but No Pipeline_
 
 To add a cluster, add an entry to `clusters.json`, add the id to the `cluster` select in `.pages.yml`, and publish a pillar article with `pillar: true`. The home page, `/topics/`, and the status page pick it up automatically.
 
