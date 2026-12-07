@@ -4,8 +4,6 @@ import { getCollection } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
-import Breadcrumb from "@/components/Breadcrumb.astro";
-import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
 import Card from "@/components/Card.astro";
 import { clusters } from "@/data/clusters";
@@ -30,8 +28,8 @@ export const getStaticPaths = (async () => {
 const { cluster, posts, siblings } = Astro.props;
 const locale = Astro.currentLocale ?? config.site.lang;
 
-const pillar = posts.find(({ data }) => data.pillar);
-const supporting = posts.filter(({ data }) => !data.pillar);
+const lead = posts.find(({ data }) => data.pillar) ?? posts[0];
+const supporting = posts.filter(post => post.id !== lead?.id);
 ---
 
 <Layout
@@ -40,29 +38,54 @@ const supporting = posts.filter(({ data }) => !data.pillar);
 >
   <Header />
 
-  <Breadcrumb />
+  <main id="main-content" class="flex-1">
+    <section class="shell border-border border-b pt-14 pb-10 sm:pt-20">
+      <nav aria-label="Breadcrumb" class="mb-8">
+        <a
+          href={getRelativeLocaleUrl(locale, "topics")}
+          class="text-muted-foreground hover:text-foreground font-sans text-xs transition-colors"
+        >
+          &#8592; All topics
+        </a>
+      </nav>
+      <p class="kicker text-accent">
+        Topic &middot; {posts.length}
+        {posts.length === 1 ? "article" : "articles"}
+      </p>
+      <h1
+        class="mt-4 max-w-3xl text-balance font-display text-[2.6rem] leading-[1] font-semibold tracking-[-0.03em] sm:text-[3.5rem]"
+      >
+        {cluster.name}
+      </h1>
+      <p
+        class="text-muted-foreground mt-5 max-w-xl font-serif text-[1.15rem] leading-relaxed"
+      >
+        {cluster.description}
+      </p>
+    </section>
 
-  <Main pageTitle={cluster.name} pageDesc={cluster.description}>
     {
-      pillar && (
-        <section class="border-border bg-muted/40 mb-8 rounded-lg border p-5">
-          <p class="text-muted-foreground text-xs font-semibold tracking-[0.18em] uppercase">
-            Start with the pillar
-          </p>
-          <ul class="mt-1">
-            <Card variant="h2" {...pillar} />
-          </ul>
+      lead && (
+        <section class="shell border-border border-b py-12 sm:py-14">
+          <div class="mb-7 flex items-baseline justify-between gap-4">
+            <h2 class="kicker text-muted-foreground">
+              {lead.data.pillar ? "Start with the pillar" : "Latest in this topic"}
+            </h2>
+          </div>
+          <Card variant="lead" {...lead} />
         </section>
       )
     }
 
     {
       supporting.length > 0 && (
-        <section>
-          <h2 class="text-xl font-semibold">More in {cluster.name}</h2>
+        <section class="shell py-12">
+          <h2 class="kicker text-muted-foreground mb-2">
+            More in {cluster.name}
+          </h2>
           <ul>
-            {supporting.map(post => (
-              <Card variant="h3" {...post} />
+            {supporting.map((post, index) => (
+              <Card variant="list" index={index} {...post} />
             ))}
           </ul>
         </section>
@@ -71,29 +94,31 @@ const supporting = posts.filter(({ data }) => !data.pillar);
 
     {
       posts.length === 0 && (
-        <p class="text-muted-foreground">
-          Nothing published in this topic yet. The first article is in review.
-        </p>
+        <section class="shell py-16">
+          <p class="text-muted-foreground font-serif text-lg">
+            Nothing published in this topic yet. The first article is in review.
+          </p>
+        </section>
       )
     }
 
-    <hr class="border-border my-8 border-dashed" />
-
-    <p class="text-sm">
-      Other topics:{" "}
-      {siblings.map((sibling, index) => (
-        <>
-          {index > 0 && ", "}
-          <a
-            href={getRelativeLocaleUrl(locale, `topics/${sibling.id}`)}
-            class="hover:text-accent underline decoration-dashed underline-offset-4"
-          >
-            {sibling.name}
-          </a>
-        </>
-      ))}
-    </p>
-  </Main>
+    <section class="shell pb-4">
+      <div class="border-border flex flex-wrap items-baseline gap-x-3 gap-y-2 border-t pt-6">
+        <span class="kicker text-muted-foreground">Other topics</span>
+        {siblings.map((sibling, index) => (
+          <>
+            {index > 0 && <span class="text-border-strong">/</span>}
+            <a
+              href={getRelativeLocaleUrl(locale, `topics/${sibling.id}`)}
+              class="link-underline text-foreground hover:text-accent font-sans text-sm"
+            >
+              {sibling.name}
+            </a>
+          </>
+        ))}
+      </div>
+    </section>
+  </main>
 
   <Footer />
 </Layout>

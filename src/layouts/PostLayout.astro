@@ -1,5 +1,6 @@
 ---
 import Layout from "./Layout.astro";
+import { getAssetPath } from "@/utils/withBase";
 import config from "@/config";
 
 type Props = {
@@ -9,20 +10,37 @@ type Props = {
   canonicalURL?: string;
   pubDatetime?: Date;
   modDatetime?: Date | null;
+  section?: string;
+  keywords?: string[];
 };
 
 const { site } = config;
 
-const { title, description, ogImage, canonicalURL, pubDatetime, modDatetime } =
-  Astro.props;
+const {
+  title,
+  description,
+  ogImage,
+  canonicalURL,
+  pubDatetime,
+  modDatetime,
+  section,
+  keywords,
+} = Astro.props;
+
+const pageUrl = canonicalURL ?? new URL(Astro.url.pathname, Astro.site).href;
+const logoUrl = new URL(getAssetPath("favicon.ico"), Astro.site).href;
 
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   headline: title ?? site.title,
+  description,
   image: ogImage,
   ...(pubDatetime && { datePublished: pubDatetime.toISOString() }),
   ...(modDatetime && { dateModified: modDatetime.toISOString() }),
+  ...(section && { articleSection: section }),
+  ...(keywords?.length && { keywords: keywords.join(", ") }),
+  inLanguage: site.lang,
   author: [
     {
       "@type": "Person",
@@ -30,6 +48,18 @@ const structuredData = {
       ...(site.profile && { url: site.profile }),
     },
   ],
+  publisher: {
+    "@type": "Organization",
+    name: site.title,
+    logo: {
+      "@type": "ImageObject",
+      url: logoUrl,
+    },
+  },
+  mainEntityOfPage: {
+    "@type": "WebPage",
+    "@id": pageUrl,
+  },
 };
 
 // JSON.stringify leaves `<` alone, so a title containing `</script>` would

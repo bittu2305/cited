@@ -1,37 +1,51 @@
-/* Register design tokens for Tailwind v4 */
+/* Design tokens for Tailwind v4 */
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+
   --font-app: var(--font-ui);
+  --font-sans: var(--font-ui);
+  --font-serif: var(--font-body);
+  --font-display: var(--font-headline);
 }
 
-/* Light theme: warm paper, ink, one strong blue */
+/* Light: newsprint, ink, one cobalt accent */
 :root,
 [data-theme="light"] {
-  --background: #fbfaf7;
-  --foreground: #15181f;
-  --accent: #1d4ed8;
+  --background: #fcfbf8;
+  --surface: #f4f2ec;
+  --foreground: #14161b;
+  --accent: #1f3fd0;
   --accent-foreground: #ffffff;
-  --muted: #f0ede5;
-  --muted-foreground: #5c6573;
-  --border: #e4dfd3;
+  --muted: #eeece5;
+  --muted-foreground: #5f6673;
+  --border: #e2dfd6;
+  --border-strong: #c9c5b9;
 
-  --font-ui: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --font-body: Charter, "Sitka Text", Cambria, Georgia, "Times New Roman", serif;
+  --font-ui: var(--font-inter), system-ui, -apple-system, "Segoe UI", Arial,
+    sans-serif;
+  --font-headline: var(--font-newsreader), Charter, Georgia, "Times New Roman",
+    serif;
+  --font-body: var(--font-newsreader), Charter, Georgia, "Times New Roman",
+    serif;
 }
 
-/* Dark theme: deep ink, soft blue */
+/* Dark: deep ink, soft paper text, lifted blue */
 [data-theme="dark"] {
-  --background: #0d1117;
-  --foreground: #e6e9ef;
-  --accent: #7da2ff;
-  --accent-foreground: #0d1117;
-  --muted: #171d27;
-  --muted-foreground: #9aa4b2;
-  --border: #242c3a;
+  --background: #0b0d11;
+  --surface: #12161d;
+  --foreground: #eceef2;
+  --accent: #93aaff;
+  --accent-foreground: #0b0d11;
+  --muted: #171c25;
+  --muted-foreground: #98a1af;
+  --border: #242a35;
+  --border-strong: #39414f;
 }

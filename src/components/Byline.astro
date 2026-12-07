@@ -1,0 +1,65 @@
+---
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
+import { resolveTimezone } from "@/utils/resolveTimezone";
+import config from "@/config";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
+type Props = {
+  pubDatetime: Date;
+  modDatetime?: Date | null;
+  timezone?: string;
+  readingTime: number;
+  class?: string;
+};
+
+const {
+  pubDatetime,
+  modDatetime,
+  timezone: postTimezone,
+  readingTime,
+  class: className = "",
+} = Astro.props;
+
+const isModified = modDatetime && modDatetime > pubDatetime;
+const published = dayjs(pubDatetime).tz(
+  resolveTimezone(postTimezone ?? config.site.timezone)
+);
+const modified = modDatetime
+  ? dayjs(modDatetime).tz(resolveTimezone(postTimezone ?? config.site.timezone))
+  : null;
+
+const dateLabel = (isModified ? modified! : published).format("D MMMM YYYY");
+const machineDate = (isModified ? modified! : published).toISOString();
+const initial = config.site.author.trim().charAt(0).toUpperCase() || "C";
+---
+
+<div class:list={["flex items-center gap-3", className]}>
+  <span
+    class="bg-foreground text-background font-display flex size-10 flex-none items-center justify-center rounded-full text-sm font-semibold select-none"
+    aria-hidden="true"
+  >
+    {initial}
+  </span>
+  <div class="font-sans text-[13px] leading-snug">
+    <p class="text-foreground font-medium">
+      {config.site.author}
+    </p>
+    <p class="text-muted-foreground mt-0.5 flex flex-wrap items-center gap-x-1.5">
+      <time datetime={machineDate}>{dateLabel}</time>
+      <span aria-hidden="true">&middot;</span>
+      <span>{readingTime} min read</span>
+      {
+        isModified && (
+          <>
+            <span aria-hidden="true">&middot;</span>
+            <span>Updated</span>
+          </>
+        )
+      }
+    </p>
+  </div>
+</div>

@@ -1,147 +1,161 @@
 ---
 import { getCollection } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
-import IconRss from "@/assets/icons/IconRss.svg";
-import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import Socials from "@/components/Socials.astro";
 import Card from "@/components/Card.astro";
-import LinkButton from "@/components/LinkButton.astro";
 import { getSortedPosts } from "@/utils/getSortedPosts";
+import { getPostUrl } from "@/utils/getPostPaths";
 import { clusters } from "@/data/clusters";
-import { useTranslations } from "@/i18n";
 import config from "@/config";
 
-const { socials, posts: postsConfig } = config;
+const { posts: postsConfig } = config;
 
 const locale = Astro.currentLocale ?? config.site.lang;
-const t = useTranslations(locale);
 
 const posts = await getCollection("posts");
 const sortedPosts = getSortedPosts(posts);
-const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
-const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
+
+const lead = sortedPosts.find(({ data }) => data.featured) ?? sortedPosts[0];
+const rest = sortedPosts.filter(post => post.id !== lead?.id);
 const homePath = getRelativeLocaleUrl(locale, "");
 
 const topics = clusters.map(cluster => ({
   ...cluster,
   count: sortedPosts.filter(({ data }) => data.cluster === cluster.id).length,
 }));
+
+const pillar = sortedPosts.find(({ data }) => data.pillar);
+const pillarHref = pillar
+  ? getPostUrl(pillar.id, pillar.filePath, locale)
+  : getRelativeLocaleUrl(locale, "topics/ai-search");
 ---
 
 <Layout>
   <Header />
-  <main
-    id="main-content"
-    data-layout="index"
-    data-home-path={homePath}
-    class="app-layout my-1"
-  >
-    <section id="hero" class="border-border border-b pt-10 pb-8">
-      <p
-        class="text-muted-foreground mb-3 text-xs font-semibold tracking-[0.18em] uppercase"
-      >
-        AI search visibility, minus the hype
-      </p>
-      <h1 class="my-3 max-w-2xl text-4xl leading-tight font-bold sm:text-5xl">
-        Be the sentence AI answers with.
-      </h1>
-      <p class="mt-4 max-w-2xl text-lg">
-        Practical guides on getting cited by ChatGPT and Google AI Overviews,
-        plus the content strategy that turns those citations into pipeline.
-      </p>
-      <p class="text-muted-foreground mt-3 max-w-2xl">
-        No growth hacks. No 30-day promises. Just the mechanics of how answer
-        engines choose a source, and how to write for them without writing junk.
-      </p>
-      <div class="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <a
-          target="_blank"
-          href={`${import.meta.env.BASE_URL.replace(/\/?$/, "/")}rss.xml`}
-          class="hover:text-accent inline-flex items-center gap-1.5 text-sm"
-          aria-label="RSS Feed"
-          title="RSS Feed"
-        >
-          <IconRss width={16} height={16} class="stroke-accent stroke-2" />
-          RSS
-        </a>
-        {
-          socials.length > 0 && (
-            <div class="flex items-center gap-2 text-sm">
-              <span class="text-muted-foreground">Elsewhere:</span>
-              <Socials />
-            </div>
-          )
-        }
-      </div>
-    </section>
+  <main id="main-content" class="flex-1" data-layout="index" data-home-path={homePath}>
+    <section class="shell border-border border-b pt-14 pb-12 sm:pt-20">
+      <div class="grid items-end gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-8">
+          <p class="kicker text-accent">
+            Independent &middot; AI search &amp; content strategy
+          </p>
+          <h1
+            class="mt-4 max-w-3xl text-balance font-display text-[2.6rem] leading-[0.98] font-semibold tracking-[-0.03em] sm:text-[3.6rem] lg:text-[4rem]"
+          >
+            Get found in search. Get quoted in AI answers.
+          </h1>
+          <p
+            class="text-muted-foreground mt-6 max-w-xl font-serif text-[1.15rem] leading-relaxed"
+          >
+            Practical, evidence-led guides on how answer engines pick their
+            sources, and how small teams write pages worth citing.
+          </p>
+        </div>
 
-    <section id="topics" class="border-border border-b py-10">
-      <h2 class="text-2xl font-semibold tracking-wide">Start here</h2>
-      <div class="mt-5 grid gap-4 sm:grid-cols-2">
-        {
-          topics.map(topic => (
-            <a
-              href={getRelativeLocaleUrl(locale, `topics/${topic.id}`)}
-              class="border-border bg-muted/40 hover:border-accent group rounded-lg border p-5 no-underline transition-colors"
+        <div class="lg:col-span-4 lg:justify-self-end">
+          <a
+            href={pillarHref}
+            class="group border-border block border-t pt-4 lg:border-t-0 lg:pt-0"
+          >
+            <span class="kicker text-muted-foreground">Start here</span>
+            <span
+              class="mt-2 block max-w-[22rem] font-display text-lg leading-snug font-medium"
             >
-              <span class="text-accent text-sm font-semibold">
-                {topic.count} {topic.count === 1 ? "article" : "articles"}
-              </span>
-              <h3 class="text-foreground group-hover:text-accent mt-1 text-lg font-semibold">
-                {topic.name}
-              </h3>
-              <p class="text-muted-foreground mt-1 text-sm">{topic.short}</p>
-            </a>
-          ))
-        }
+              How ChatGPT and AI Overviews choose what to quote
+            </span>
+            <span
+              class="text-accent mt-2 inline-flex items-center gap-1.5 font-sans text-sm font-medium"
+            >
+              The pillar guide
+              <span
+                class="transition-transform group-hover:translate-x-1"
+                aria-hidden="true">&#8594;</span
+              >
+            </span>
+          </a>
+        </div>
       </div>
     </section>
 
     {
-      featuredPosts.length > 0 && (
-        <section
-          id="featured"
-          class:list={[
-            "pt-12 pb-6",
-            { "border-border border-b": recentPosts.length > 0 },
-          ]}
-        >
-          <h2 class="text-2xl font-semibold tracking-wide">
-            {t.home.featured}
-          </h2>
-          <ul>
-            {featuredPosts.map(data => (
-              <Card variant="h3" {...data} />
-            ))}
-          </ul>
+      lead && (
+        <section class="shell border-border border-b py-12 sm:py-14">
+          <div class="mb-7 flex items-baseline justify-between gap-4">
+            <h2 class="kicker text-muted-foreground">The latest</h2>
+            <a
+              href={getRelativeLocaleUrl(locale, "posts")}
+              class="text-muted-foreground hover:text-foreground font-sans text-xs transition-colors"
+            >
+              All articles &#8594;
+            </a>
+          </div>
+          <Card variant="lead" {...lead} />
         </section>
       )
     }
 
     {
-      recentPosts.length > 0 && (
-        <section id="recent-posts" class="pt-12 pb-6">
-          <h2 class="text-2xl font-semibold tracking-wide">
-            {t.home.recentPosts}
-          </h2>
-          <ul>
-            {recentPosts.slice(0, postsConfig.perIndex).map(data => (
-              <Card variant="h3" {...data} />
-            ))}
-          </ul>
+      rest.length > 0 && (
+        <section class="shell border-border grid gap-12 border-b py-12 lg:grid-cols-12 lg:gap-16">
+          <div class="lg:col-span-8">
+            <h2 class="kicker text-muted-foreground mb-2">More from the desk</h2>
+            <ul>
+              {rest.slice(0, postsConfig.perIndex).map((post, index) => (
+                <Card variant="list" index={index} {...post} />
+              ))}
+            </ul>
+          </div>
+
+          <aside class="lg:col-span-4">
+            <div class="lg:sticky lg:top-24">
+              <h2 class="kicker text-muted-foreground">Topics</h2>
+              <ul class="border-border mt-4 border-t">
+                {topics.map(topic => (
+                  <li class="border-border border-b">
+                    <a
+                      href={getRelativeLocaleUrl(locale, `topics/${topic.id}`)}
+                      class="group flex items-baseline justify-between gap-4 py-4"
+                    >
+                      <span>
+                        <span class="group-hover:text-accent block font-display text-[1.15rem] leading-snug font-medium transition-colors">
+                          {topic.name}
+                        </span>
+                        <span class="text-muted-foreground mt-1 block font-sans text-xs">
+                          {topic.short}
+                        </span>
+                      </span>
+                      <span
+                        class="text-muted-foreground font-sans text-xs tabular-nums"
+                        aria-label={`${topic.count} articles`}
+                      >
+                        {String(topic.count).padStart(2, "0")}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+
+              <div class="bg-surface border-border mt-8 border p-5">
+                <p class="kicker text-accent">The short version</p>
+                <p class="mt-2 font-serif text-[1.05rem] leading-relaxed">
+                  Answer engines quote pages that answer one question clearly,
+                  show their evidence, and stay easy to verify. Everything here
+                  follows from that.
+                </p>
+                <a
+                  href={getRelativeLocaleUrl(locale, "about")}
+                  class="link-underline text-foreground hover:text-accent mt-4 inline-block font-sans text-sm"
+                >
+                  About this publication
+                </a>
+              </div>
+            </div>
+          </aside>
         </section>
       )
     }
-
-    <div class="my-8 text-center">
-      <LinkButton href={getRelativeLocaleUrl(locale, "posts")}>
-        {t.home.allPosts}
-        <IconArrowRight class="inline-block rtl:-rotate-180" />
-      </LinkButton>
-    </div>
   </main>
   <Footer />
 </Layout>

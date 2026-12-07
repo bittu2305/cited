@@ -48,30 +48,31 @@ const statusStyles: Record<string, string> = {
   <Main
     pageTitle="Editorial status"
     pageDesc={`Content queue and build health. Updated ${queue.updated}.`}
+    kicker="Private dashboard"
   >
     <div data-pagefind-ignore>
     <div class="not-prose grid grid-cols-2 gap-3 sm:grid-cols-4">
-      <div class="border-border rounded-lg border p-4">
-        <p class="text-3xl font-bold">{published.length}</p>
-        <p class="text-muted-foreground text-sm">Published</p>
+      <div class="border-border border p-5">
+        <p class="font-display text-4xl leading-none font-semibold">{published.length}</p>
+        <p class="text-muted-foreground mt-2 font-sans text-xs">Published</p>
       </div>
-      <div class="border-border rounded-lg border p-4">
-        <p class="text-3xl font-bold">{queued.length}</p>
-        <p class="text-muted-foreground text-sm">Queued</p>
+      <div class="border-border border p-5">
+        <p class="font-display text-4xl leading-none font-semibold">{queued.length}</p>
+        <p class="text-muted-foreground mt-2 font-sans text-xs">Queued</p>
       </div>
-      <div class="border-border rounded-lg border p-4">
-        <p class="text-3xl font-bold">{clusters.length}</p>
-        <p class="text-muted-foreground text-sm">Clusters</p>
+      <div class="border-border border p-5">
+        <p class="font-display text-4xl leading-none font-semibold">{clusters.length}</p>
+        <p class="text-muted-foreground mt-2 font-sans text-xs">Clusters</p>
       </div>
-      <div class="border-border rounded-lg border p-4">
-        <p class="text-3xl font-bold">{queue.keywords.length}</p>
-        <p class="text-muted-foreground text-sm">Tracked keywords</p>
+      <div class="border-border border p-5">
+        <p class="font-display text-4xl leading-none font-semibold">{queue.keywords.length}</p>
+        <p class="text-muted-foreground mt-2 font-sans text-xs">Tracked keywords</p>
       </div>
     </div>
 
     {
       (missingFile.length > 0 || missingQueue.length > 0) && (
-        <div class="mt-6 rounded-lg border border-amber-500/40 bg-amber-500/5 p-4 text-sm">
+        <div class="mt-6 border border-amber-500/40 bg-amber-500/5 p-4 font-sans text-sm">
           <p class="font-semibold">Queue mismatch</p>
           {missingFile.length > 0 && (
             <p class="mt-1">
@@ -89,47 +90,47 @@ const statusStyles: Record<string, string> = {
       )
     }
 
-    <h2 class="mt-10 text-xl font-semibold">Cluster coverage</h2>
-    <div class="mt-3 overflow-x-auto">
-      <table class="w-full border-collapse text-sm">
+    <h2 class="mt-12 font-display text-2xl font-semibold">Cluster coverage</h2>
+    <div class="border-border mt-4 overflow-x-auto border-t">
+      <table class="w-full border-collapse font-sans text-sm">
         <thead>
           <tr class="border-border border-b text-left">
-            <th class="py-2 pe-4 font-semibold">Cluster</th>
-            <th class="py-2 pe-4 font-semibold">Published</th>
-            <th class="py-2 pe-4 font-semibold">Queued</th>
+            <th class="kicker text-muted-foreground py-3 pe-4">Cluster</th>
+            <th class="kicker text-muted-foreground py-3 pe-4">Published</th>
+            <th class="kicker text-muted-foreground py-3 pe-4">Queued</th>
           </tr>
         </thead>
         <tbody>
           {byCluster.map(cluster => (
             <tr class="border-border border-b">
-              <td class="py-2 pe-4">{cluster.name}</td>
-              <td class="py-2 pe-4">{cluster.published}</td>
-              <td class="py-2 pe-4">{cluster.queued}</td>
+              <td class="py-3 pe-4">{cluster.name}</td>
+              <td class="py-3 pe-4">{cluster.published}</td>
+              <td class="py-3 pe-4">{cluster.queued}</td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
 
-    <h2 class="mt-10 text-xl font-semibold">Queue</h2>
-    <div class="mt-3 overflow-x-auto">
-      <table class="w-full border-collapse text-sm">
+    <h2 class="mt-12 font-display text-2xl font-semibold">Queue</h2>
+    <div class="border-border mt-4 overflow-x-auto border-t">
+      <table class="w-full border-collapse font-sans text-sm">
         <thead>
           <tr class="border-border border-b text-left">
-            <th class="py-2 pe-4 font-semibold">Keyword</th>
-            <th class="py-2 pe-4 font-semibold">Cluster</th>
-            <th class="py-2 pe-4 font-semibold">Intent</th>
-            <th class="py-2 pe-4 font-semibold">Status</th>
+            <th class="kicker text-muted-foreground py-3 pe-4">Keyword</th>
+            <th class="kicker text-muted-foreground py-3 pe-4">Cluster</th>
+            <th class="kicker text-muted-foreground py-3 pe-4">Intent</th>
+            <th class="kicker text-muted-foreground py-3 pe-4">Status</th>
           </tr>
         </thead>
         <tbody>
           {queue.keywords.map(item => (
             <tr class="border-border border-b">
-              <td class="py-2 pe-4">
+              <td class="py-3 pe-4">
                 {item.status === "published" && item.slug ? (
                   <a
                     href={getPostUrl(item.slug, undefined, locale)}
-                    class="hover:text-accent underline decoration-dashed underline-offset-4"
+                    class="link-underline text-foreground hover:text-accent"
                   >
                     {item.keyword}
                   </a>
@@ -137,12 +138,12 @@ const statusStyles: Record<string, string> = {
                   item.keyword
                 )}
               </td>
-              <td class="py-2 pe-4">{getClusterName(item.cluster)}</td>
-              <td class="py-2 pe-4">{item.intent}</td>
-              <td class="py-2 pe-4">
+              <td class="py-3 pe-4">{getClusterName(item.cluster)}</td>
+              <td class="py-3 pe-4">{item.intent}</td>
+              <td class="py-3 pe-4">
                 <span
                   class:list={[
-                    "inline-block rounded px-2 py-0.5 text-xs font-medium",
+                    "inline-block rounded-sm px-2 py-0.5 text-[11px] font-medium",
                     statusStyles[item.status] ?? "bg-muted text-muted-foreground",
                   ]}
                 >
@@ -155,15 +156,15 @@ const statusStyles: Record<string, string> = {
       </table>
     </div>
 
-    <h2 class="mt-10 text-xl font-semibold">Build health</h2>
-    <ul class="mt-2 space-y-1 text-sm">
+    <h2 class="mt-12 font-display text-2xl font-semibold">Build health</h2>
+    <ul class="text-muted-foreground mt-3 space-y-1 font-sans text-sm">
       <li>Last build: {buildTime} ({config.site.timezone})</li>
       <li>Pages generated: {published.length} articles plus static pages</li>
       <li>Quality gates: SEO metadata, Lighthouse, broken links, screenshots</li>
       <li>Deploy target: Cloudflare Pages, static output</li>
     </ul>
 
-    <p class="text-muted-foreground mt-6 text-xs">
+    <p class="text-muted-foreground mt-8 border-border border-t pt-4 font-sans text-xs">
       This page is excluded from search engines and should sit behind Cloudflare
       Access. It reads from <code>src/data/content-queue.json</code> and the post
       collection at build time.

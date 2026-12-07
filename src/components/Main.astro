@@ -5,10 +5,16 @@ import config from "@/config";
 type Props = {
   pageTitle: string | [string, string];
   pageDesc?: string;
+  kicker?: string;
   class?: string;
 };
 
-const { pageTitle, pageDesc, class: className } = Astro.props;
+const {
+  pageTitle,
+  pageDesc,
+  kicker,
+  class: className,
+} = Astro.props;
 
 const locale = Astro.currentLocale ?? config.site.lang;
 const backUrl = config.features.showBackButton
@@ -19,10 +25,23 @@ const backUrl = config.features.showBackButton
 <main
   data-backUrl={backUrl}
   id="main-content"
-  class:list={["app-layout pb-4", className]}
+  class:list={["app-layout flex-1 pb-8", className]}
 >
-  <h1 class="text-2xl font-semibold sm:text-3xl">{pageTitle}</h1>
-  <p class="mt-2 mb-6 italic">{pageDesc}</p>
+  <header class="border-border mb-8 border-b pt-12 pb-8 sm:pt-16">
+    {kicker && <p class="kicker text-accent mb-3">{kicker}</p>}
+    <h1
+      class="text-balance font-display text-[2.25rem] leading-[1.03] font-semibold tracking-[-0.025em] sm:text-[3rem]"
+    >
+      {pageTitle}
+    </h1>
+    {
+      pageDesc && (
+        <p class="text-muted-foreground mt-4 max-w-2xl font-serif text-[1.1rem] leading-relaxed">
+          {pageDesc}
+        </p>
+      )
+    }
+  </header>
   <slot />
 </main>
 

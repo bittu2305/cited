@@ -3,11 +3,10 @@ import { getCollection } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
-import Breadcrumb from "@/components/Breadcrumb.astro";
-import Main from "@/components/Main.astro";
 import Footer from "@/components/Footer.astro";
 import { clusters } from "@/data/clusters";
 import { getSortedPosts } from "@/utils/getSortedPosts";
+import { getPostUrl } from "@/utils/getPostPaths";
 import config from "@/config";
 
 const posts = getSortedPosts(
@@ -16,44 +15,145 @@ const posts = getSortedPosts(
 
 const locale = Astro.currentLocale ?? config.site.lang;
 
-const topics = clusters.map(cluster => ({
-  ...cluster,
-  count: posts.filter(({ data }) => data.cluster === cluster.id).length,
-}));
+const topics = clusters.map(cluster => {
+  const clusterPosts = posts.filter(({ data }) => data.cluster === cluster.id);
+  return {
+    ...cluster,
+    count: clusterPosts.length,
+    latest: clusterPosts.slice(0, 3),
+  };
+});
+
+const pillar = posts.find(({ data }) => data.pillar);
+const pillarHref = pillar
+  ? getPostUrl(pillar.id, pillar.filePath, locale)
+  : getRelativeLocaleUrl(locale, "topics/ai-search");
 ---
 
-<Layout title={`Topics | ${config.site.title}`}>
+<Layout
+  title={`Topics | ${config.site.title}`}
+  description="Browse every guide by topic: AI search visibility and content strategy."
+>
   <Header />
 
-  <Breadcrumb />
+  <main id="main-content" class="flex-1">
+    <section class="shell border-border border-b pt-14 pb-10 sm:pt-20">
+      <p class="kicker text-accent">Topics</p>
+      <h1
+        class="mt-4 max-w-3xl text-balance font-display text-[2.6rem] leading-[1] font-semibold tracking-[-0.03em] sm:text-[3.5rem]"
+      >
+        Two clusters, one goal: being the source that gets quoted.
+      </h1>
+      <p
+        class="text-muted-foreground mt-5 max-w-xl font-serif text-[1.15rem] leading-relaxed"
+      >
+        Each cluster starts with a pillar guide, then adds supporting pieces
+        that answer the questions readers ask next.
+      </p>
+    </section>
 
-  <Main
-    pageTitle="Topics"
-    pageDesc="Two clusters, one goal: getting quoted by answer engines."
-  >
-    <ul class="mt-2 grid gap-4 sm:grid-cols-2">
-      {
-        topics.map(topic => (
-          <li>
-            <a
-              href={getRelativeLocaleUrl(locale, `topics/${topic.id}`)}
-              class="border-border bg-muted/40 hover:border-accent group block rounded-lg border p-5 no-underline transition-colors"
-            >
-              <span class="text-accent text-sm font-semibold">
-                {topic.count} {topic.count === 1 ? "article" : "articles"}
-              </span>
-              <h2 class="text-foreground group-hover:text-accent mt-1 text-lg font-semibold">
-                {topic.name}
-              </h2>
-              <p class="text-muted-foreground mt-1 text-sm">
-                {topic.description}
+    <section class="shell">
+      <div class="border-border border-b">
+        {
+          topics.map((topic, index) => (
+            <article class="border-border grid gap-6 border-t py-10 first:border-t-0 lg:grid-cols-12 lg:gap-10">
+              <div class="lg:col-span-1">
+                <span
+                  class="text-border-strong font-display text-2xl leading-none tabular-nums"
+                  aria-hidden="true"
+                >
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+              </div>
+
+              <div class="lg:col-span-7">
+                <h2 class="font-display text-[2rem] leading-tight font-semibold tracking-[-0.02em]">
+                  <a
+                    href={getRelativeLocaleUrl(locale, `topics/${topic.id}`)}
+                    class="hover:text-accent transition-colors"
+                  >
+                    {topic.name}
+                  </a>
+                </h2>
+                <p class="text-muted-foreground mt-3 max-w-xl font-serif text-[1.05rem] leading-relaxed">
+                  {topic.description}
+                </p>
+
+                {topic.latest.length > 0 && (
+                  <ul class="mt-6 space-y-2">
+                    {topic.latest.map(post => (
+                      <li>
+                        <a
+                          href={getPostUrl(post.id, post.filePath, locale)}
+                          class="group flex items-baseline gap-2 font-sans text-sm"
+                        >
+                          <span class="text-border-strong" aria-hidden="true">
+                            &#8212;
+                          </span>
+                          <span class="text-foreground group-hover:text-accent transition-colors">
+                            {post.data.title}
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div class="lg:col-span-3 lg:col-start-10 lg:text-right">
+                <p class="text-muted-foreground font-sans text-xs">
+                  {topic.count} {topic.count === 1 ? "article" : "articles"}
+                </p>
+                <a
+                  href={getRelativeLocaleUrl(locale, `topics/${topic.id}`)}
+                  class="group mt-3 inline-flex items-center gap-2 font-sans text-sm font-medium"
+                >
+                  Browse cluster
+                  <span
+                    class="transition-transform group-hover:translate-x-1"
+                    aria-hidden="true"
+                  >
+                    &#8594;
+                  </span>
+                </a>
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    {
+      pillar && (
+        <section class="shell pb-4">
+          <div class="border-border bg-surface mt-10 flex flex-col gap-6 border p-7 sm:flex-row sm:items-center sm:justify-between sm:p-9">
+            <div>
+              <p class="kicker text-accent">New here?</p>
+              <p class="mt-2 font-display text-[1.6rem] leading-tight font-semibold">
+                Start with the pillar guide.
               </p>
+              <p class="text-muted-foreground mt-2 max-w-lg font-serif text-[1.02rem] leading-relaxed">
+                One long read explains how answer engines choose sources, and
+                what that changes about the way you write.
+              </p>
+            </div>
+            <a
+              href={pillarHref}
+              class="group inline-flex flex-none items-center gap-2 font-sans text-sm font-medium"
+            >
+              Read the guide
+              <span
+                class="transition-transform group-hover:translate-x-1"
+                aria-hidden="true"
+              >
+                &#8594;
+              </span>
             </a>
-          </li>
-        ))
-      }
-    </ul>
-  </Main>
+          </div>
+        </section>
+      )
+    }
+  </main>
 
   <Footer />
 </Layout>

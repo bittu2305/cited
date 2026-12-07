@@ -46,16 +46,18 @@ src/
     clusters.json     Topic clusters and their pillar article
     content-queue.json  Keyword queue shown on /status/
   pages/
-    index.astro       Home: hero, topics, featured, recent
+    index.astro       Home: lead story, latest, topics rail
     topics/           Cluster index and per-cluster pages
     status.astro      Private editorial dashboard
   custom/
-    PostEnd.astro     FAQ block, FAQ schema, cluster link
-  styles/             Palette and typography
+    PostEnd.astro     FAQ block and FAQ schema
+  styles/             Tokens, prose, and utilities
+  components/         Header, footer, cards, byline, inline art
 public/
   media/              Images uploaded through Pages CMS
 .github/workflows/
   quality.yml         Build, Lighthouse, links, screenshots
+DESIGN.md             Type, colour, layout, and UI sources
 ```
 
 ### Frontmatter contract
@@ -160,13 +162,19 @@ To add a cluster, add an entry to `clusters.json`, add the id to the `cluster` s
 
 ## Design notes
 
-- Warm paper background, ink text, one blue accent. Dark mode uses deep ink and a softer blue.
-- Body copy is a serif stack; interface text is system sans. No web font request for body copy.
+- Editorial, news-style layout: serif headlines and body (Newsreader), sans interface (Inter), mono for code (Google Sans Code). All self-hosted at build time.
+- Warm paper background, ink text, one cobalt accent. Dark mode uses deep ink and a softer blue.
+- Hairline rules instead of cards and shadows. Article column is 46rem, centred, with the table of contents in the right margin on wide screens.
+- Inline SVG cover art per article, deterministically generated. No stock photos and no layout shift.
 - Dynamic OG images are generated at build time by Satori, using the site title and post title.
 - Search is static Pagefind. No server, no API key.
+
+Full type scale, tokens, components, and reference sources: `DESIGN.md`.
 
 ---
 
 ## Credits
 
 Built on [Astro Paper](https://github.com/satnaing/astro-paper) by Sat Naing, MIT licensed. See `LICENSE`.
+
+UI patterns adapted from [HyperUI](https://github.com/markmead/hyperui) by Mark Mead, MIT licensed. Structural inspiration from Stratechery, MIT Technology Review, and The Verge. No runtime dependency is bundled from those sources.

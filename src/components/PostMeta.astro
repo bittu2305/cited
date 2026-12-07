@@ -1,0 +1,42 @@
+---
+import dayjs from "dayjs";
+import utc from "dayjs/plugin/utc";
+import timezone from "dayjs/plugin/timezone";
+import { resolveTimezone } from "@/utils/resolveTimezone";
+import config from "@/config";
+
+dayjs.extend(utc);
+dayjs.extend(timezone);
+
+type Props = {
+  pubDatetime: Date;
+  modDatetime?: Date | null;
+  timezone?: string;
+  readingTime: number;
+  class?: string;
+};
+
+const {
+  pubDatetime,
+  modDatetime,
+  timezone: postTimezone,
+  readingTime,
+  class: className = "",
+} = Astro.props;
+
+const isModified = modDatetime && modDatetime > pubDatetime;
+const date = dayjs(isModified ? modDatetime : pubDatetime).tz(
+  resolveTimezone(postTimezone ?? config.site.timezone)
+);
+---
+
+<div
+  class:list={[
+    "text-muted-foreground flex flex-wrap items-center gap-x-2 font-sans text-xs",
+    className,
+  ]}
+>
+  <time datetime={date.toISOString()}>{date.format("D MMM YYYY")}</time>
+  <span aria-hidden="true" class="text-border-strong">/</span>
+  <span>{readingTime} min read</span>
+</div>

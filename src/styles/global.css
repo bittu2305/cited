@@ -11,29 +11,79 @@
     scrollbar-width: auto;
     scrollbar-color: var(--color-muted) transparent;
   }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5.5rem;
+  }
+  body {
+    font-feature-settings: "kern", "liga", "calt";
+  }
   a,
   button,
   #main-content {
-    @apply outline-accent outline-offset-1 focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-dashed;
+    @apply outline-accent outline-offset-[3px] focus-visible:no-underline focus-visible:outline-2 focus-visible:outline-solid;
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+  ::selection {
+    background: color-mix(in oklab, var(--accent) 18%, transparent);
+    color: var(--foreground);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
 @utility max-w-app {
-  @apply max-w-3xl;
+  @apply max-w-[76rem];
 }
 
 @utility app-layout {
-  @apply max-w-app mx-auto w-full px-4;
+  @apply max-w-app mx-auto w-full px-5 sm:px-6 lg:px-8;
+}
+
+@utility shell {
+  @apply max-w-app mx-auto w-full px-5 sm:px-6 lg:px-8;
+}
+
+@utility measure {
+  @apply max-w-[68ch];
+}
+
+@utility kicker {
+  @apply font-sans text-[11px] font-semibold tracking-[0.16em] uppercase;
 }
 
 @utility active-nav {
-  @apply underline decoration-wavy decoration-2 underline-offset-8;
+  @apply text-foreground underline decoration-accent decoration-2 underline-offset-[10px];
+}
+
+@utility link-underline {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 150ms ease;
+
+  &:hover {
+    text-decoration-color: var(--accent);
+  }
 }
 
 :target {
-  scroll-margin-block: 1rem;
+  scroll-margin-block: 5.5rem;
+}
+
+.app-prose :is(h2, h3, h4) {
+  scroll-margin-top: 5.5rem;
 }

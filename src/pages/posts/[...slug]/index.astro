@@ -1,17 +1,18 @@
 ---
 import { type CollectionEntry, getCollection, render } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
 import PostLayout from "@/layouts/PostLayout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import Datetime from "@/components/Datetime.astro";
-import Tag from "@/components/Tag.astro";
+import Byline from "@/components/Byline.astro";
 import { getPostSlug, getPostUrl } from "@/utils/getPostPaths";
 import { getSortedPosts } from "@/utils/getSortedPosts";
+import { getReadingTime } from "@/utils/readingTime";
+import { getCluster } from "@/data/clusters";
 import { slugifyStr } from "@/utils/slugify";
 import { toTransitionName } from "@/utils/toTransitionName";
 import EditPost from "./_components/EditPost.astro";
 import ShareLinks from "./_components/ShareLinks.astro";
-import BackButton from "./_components/BackButton.astro";
 import BackToTopButton from "./_components/BackToTopButton.astro";
 import AdjacentPostNav from "./_components/AdjacentPostNav.astro";
 import PostToc from "./_components/PostToc.astro";
@@ -73,9 +74,27 @@ const {
   timezone,
   tags,
   dek,
+  cluster: clusterId,
   hideEditPost,
   hideToc,
 } = post.data;
+
+const cluster = getCluster(clusterId);
+const readingTime = getReadingTime(post.body);
+const clusterHref = cluster
+  ? getRelativeLocaleUrl(locale, `topics/${cluster.id}`)
+  : getRelativeLocaleUrl(locale, "topics");
+
+const relatedPosts = getSortedPosts(await getCollection("posts")).filter(
+  other => other.id !== post.id
+);
+const sameCluster = relatedPosts.filter(
+  other => other.data.cluster === clusterId
+);
+const related = (sameCluster.length > 0 ? sameCluster : relatedPosts).slice(
+  0,
+  2
+);
 
 const { Content, headings } = await render(post);
 const tocHeadings = config.features.toc && !hideToc ? headings : [];
@@ -108,84 +127,159 @@ const ogImage = ogImageUrl
   canonicalURL={canonicalURL}
   pubDatetime={pubDatetime}
   modDatetime={modDatetime}
+  section={cluster?.name}
+  keywords={tags}
 >
   <Header />
 
-  <BackButton />
-
-  <main
-    id="main-content"
-    class:list={["app-layout", { "mt-8": !config.features.showBackButton }]}
-    data-pagefind-body
-  >
-    <h1
-      style={{ viewTransitionName: toTransitionName(post.id) }}
-      class="text-accent inline-block text-2xl font-bold sm:text-3xl"
-    >
-      {title}
-    </h1>
-
-    <div class="my-2 flex items-center gap-2">
-      <Datetime {pubDatetime} {modDatetime} {timezone} size="lg" />
-      <span
-        aria-hidden="true"
-        class:list={[
-          "text-muted-foreground max-sm:hidden",
-          { hidden: !config.features.editPost?.enabled || hideEditPost },
-        ]}
+  <main id="main-content" class="flex-1" data-pagefind-body>
+    <div class="shell">
+      <nav
+        aria-label="Breadcrumb"
+        class="mx-auto flex max-w-[46rem] flex-wrap items-center gap-x-2 gap-y-1 pt-8 font-sans text-xs"
       >
-        |
-      </span>
-      <EditPost {hideEditPost} {post} class="max-sm:hidden" />
-    </div>
+        <a
+          href={getRelativeLocaleUrl(locale, "")}
+          class="text-muted-foreground hover:text-foreground transition-colors"
+        >
+          Home
+        </a>
+        <span class="text-border-strong" aria-hidden="true">/</span>
+        <a
+          href={clusterHref}
+          class="text-muted-foreground hover:text-foreground transition-colors"
+        >
+          {cluster?.name ?? "Topics"}
+        </a>
+        <span class="text-border-strong" aria-hidden="true">/</span>
+        <span class="text-muted-foreground max-w-[16rem] truncate" aria-current="page">
+          {title}
+        </span>
+      </nav>
 
-    {
-      dek && (
-        <p class="text-muted-foreground mt-4 max-w-2xl text-lg">{dek}</p>
-      )
-    }
+      <header class="border-border mx-auto max-w-[46rem] border-b pt-6 pb-10">
+        <p class="kicker text-accent">
+          <a href={clusterHref} class="hover:underline hover:underline-offset-4">
+            {cluster?.name ?? "Notes"}
+          </a>
+        </p>
+        <h1
+          style={{ viewTransitionName: toTransitionName(post.id) }}
+          class="mt-3 text-balance font-display text-[2.4rem] leading-[1.02] font-semibold tracking-[-0.03em] sm:text-[3.1rem]"
+        >
+          {title}
+        </h1>
 
-    <div class="post-body mt-8">
-      <PostToc headings={tocHeadings} />
-      <article
-        id="article"
-        class:list={[
-          "w-full",
-          "app-prose max-w-app",
-          "prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)",
-        ]}
-      >
-        <Content />
-      </article>
-    </div>
+        {
+          dek && (
+            <p class="text-muted-foreground mt-5 font-serif text-[1.2rem] leading-relaxed">
+              {dek}
+            </p>
+          )
+        }
 
-    <hr class="my-8 border-dashed" />
+        <div class="mt-7 flex flex-wrap items-end justify-between gap-5">
+          <Byline {pubDatetime} {modDatetime} {timezone} {readingTime} />
+          <ShareLinks />
+        </div>
+      </header>
 
-    <BackToTopButton headings={tocHeadings} />
-
-    <div class="sm:my-8 sm:flex sm:items-start sm:justify-between sm:gap-8">
-      <div class="mt-4 mb-8 flex items-start justify-between gap-4 sm:my-0">
-        <ul class="flex flex-wrap gap-4">
-          {
-            tags.map(tag => (
-              <Tag tag={slugifyStr(tag)} tagName={tag} size="sm" />
-            ))
-          }
-        </ul>
-        <EditPost class="flex-none sm:hidden" {hideEditPost} {post} />
+      <div class="post-body mx-auto mt-10 max-w-[46rem]">
+        <PostToc headings={tocHeadings} />
+        <article
+          id="article"
+          class="app-prose prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)"
+        >
+          <Content />
+        </article>
       </div>
 
-      <ShareLinks />
+      <div class="mx-auto max-w-[46rem]">
+        <div
+          class="border-border mt-12 flex flex-wrap items-center justify-between gap-4 border-t pt-6"
+        >
+          <ul class="flex flex-wrap gap-2">
+            {
+              tags.map(tag => (
+                <li>
+                  <a
+                    href={getRelativeLocaleUrl(locale, `tags/${slugifyStr(tag)}`)}
+                    class="border-border text-muted-foreground hover:border-foreground hover:text-foreground rounded-full border px-3 py-1 font-sans text-[11px] transition-colors"
+                  >
+                    #{tag}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <EditPost class="hidden sm:block" {hideEditPost} {post} />
+        </div>
+
+        <div data-pagefind-ignore>
+          <PostEnd {post} />
+        </div>
+
+        <section class="border-border mt-12 border-t pt-8">
+          <div class="flex gap-4">
+            <span
+              class="bg-foreground text-background font-display flex size-12 flex-none items-center justify-center rounded-full text-lg font-semibold select-none"
+              aria-hidden="true"
+            >
+              {config.site.author.trim().charAt(0).toUpperCase()}
+            </span>
+            <div>
+              <p class="kicker text-muted-foreground">Written by</p>
+              <p class="mt-1 font-display text-xl font-semibold">
+                {config.site.author}
+              </p>
+              <p
+                class="text-muted-foreground mt-1 max-w-lg font-sans text-sm leading-relaxed"
+              >
+                Writes about how small teams get found in search and quoted in
+                AI answers.{" "}
+                <a
+                  href={getRelativeLocaleUrl(locale, "about")}
+                  class="link-underline text-foreground hover:text-accent"
+                >
+                  More about the site
+                </a>.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {
+          related.length > 0 && (
+            <section class="border-border mt-12 border-t pt-8">
+              <h2 class="kicker text-muted-foreground">Keep reading</h2>
+              <div class="mt-5 grid gap-6 sm:grid-cols-2">
+                {related.map(item => (
+                  <a
+                    href={getPostUrl(item.id, item.filePath, locale)}
+                    class="group border-border border-t pt-4"
+                  >
+                    <span class="kicker text-accent">{cluster?.name}</span>
+                    <h3 class="group-hover:text-accent mt-2 font-display text-xl leading-snug font-medium transition-colors">
+                      {item.data.title}
+                    </h3>
+                    <p class="text-muted-foreground mt-2 line-clamp-2 font-serif text-sm leading-relaxed">
+                      {item.data.dek ?? item.data.description}
+                    </p>
+                  </a>
+                ))}
+              </div>
+            </section>
+          )
+        }
+
+        <div class="border-border mt-12 border-t pt-2">
+          <AdjacentPostNav {prevPost} {nextPost} />
+        </div>
+      </div>
     </div>
-
-    <div data-pagefind-ignore>
-      <PostEnd {post} />
-    </div>
-
-    <hr class="my-8 border-dashed" />
-
-    <AdjacentPostNav {prevPost} {nextPost} />
   </main>
+
+  <BackToTopButton headings={tocHeadings} />
   <Footer />
 </PostLayout>
 
@@ -193,10 +287,10 @@ const ogImage = ogImageUrl
   function createProgressBar() {
     const progressContainer = document.createElement("div");
     progressContainer.className =
-      "progress-container fixed top-0 z-10 h-1 w-full bg-background";
+      "progress-container fixed top-0 z-[60] h-0.5 w-full bg-transparent";
 
     const progressBar = document.createElement("div");
-    progressBar.className = "progress-bar h-1 w-0 bg-accent";
+    progressBar.className = "progress-bar h-0.5 w-0 bg-accent";
     progressBar.id = "myBar";
 
     progressContainer.appendChild(progressBar);

@@ -138,31 +138,26 @@ const items = buildTocTree(headings);
   :is(.toc-side, .toc-popover) nav a {
     position: relative;
     display: inline-block;
-    padding: 0.125rem 0.25rem;
-    border-radius: 0.25rem;
+    padding: 0.1rem 0;
     overflow-wrap: anywhere;
     transition: color 0.2s ease;
-  }
-  :is(.toc-side, .toc-popover) nav a::before {
-    content: "#";
-    content: "#" / "";
-    position: absolute;
-    inset-inline-start: -0.75rem;
-    opacity: 0.6;
   }
   [data-toc-nav] a:hover,
   [data-toc-nav] a[aria-current="true"] {
     color: var(--color-accent);
   }
   [data-toc-nav] a[aria-current="true"] {
-    text-decoration: underline dashed;
-    text-underline-offset: 4px;
+    font-weight: 500;
   }
   .toc-label {
     flex-shrink: 0;
-    padding-block-end: 0.5rem;
-    font-size: 0.875rem;
-    font-weight: 700;
+    padding-block-end: 0.65rem;
+    font-family: var(--font-ui);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
   }
   /* The label and Back to top stay put; only the list between them scrolls. */
   :is(.toc-side, .toc-popover) nav {
@@ -176,6 +171,8 @@ const items = buildTocTree(headings);
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
+    border-inline-start: 1px solid var(--color-border);
+    padding-inline-start: 1rem;
   }
 
   /* ---- side TOC (hidden below 80rem) ---- */
@@ -198,10 +195,10 @@ const items = buildTocTree(headings);
   }
   .toc-side > nav {
     position: sticky;
-    top: 2rem;
-    max-height: calc(100dvh - 4rem);
-    font-size: 0.875rem;
-    line-height: 1.4;
+    top: 6rem;
+    max-height: calc(100dvh - 8rem);
+    font-size: 0.8125rem;
+    line-height: 1.45;
   }
 
   .toc-back-to-top {
@@ -220,7 +217,7 @@ const items = buildTocTree(headings);
     margin-block-start: 0.5rem;
     padding-block: 0.5rem;
     border-radius: 0;
-    border-block-start: 1px dashed var(--color-border);
+    border-block-start: 1px solid var(--color-border);
   }
 
   /* The layout TOC replaces an author-written one (deprecated, see rehypeInlineToc). */

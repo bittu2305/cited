@@ -6,6 +6,7 @@ import sharp from "sharp";
 import { getFontPathByWeight } from "@/utils/getFontPathByWeight";
 import { getPostSlug } from "@/utils/getPostPaths";
 import { postFilter } from "@/utils/postFilter";
+import { getCluster } from "@/data/clusters";
 import config from "@/config";
 
 export async function getStaticPaths() {
@@ -28,22 +29,35 @@ export const GET: APIRoute = async ({ props, url }) => {
     return new Response(null, { status: 404, statusText: "Not found" });
   }
 
-  const fonts = fontData["--font-google-sans-code"];
-  const regularFontPath = getFontPathByWeight(fonts, 400);
-  const boldFontPath = getFontPathByWeight(fonts, 700);
+  const serif = fontData["--font-newsreader"];
+  const sans = fontData["--font-inter"];
+  const serifRegular = getFontPathByWeight(serif, 400);
+  const serifSemiBold = getFontPathByWeight(serif, 600);
+  const sansRegular = getFontPathByWeight(sans, 400);
+  const sansMedium = getFontPathByWeight(sans, 500);
 
-  if (regularFontPath === undefined || boldFontPath === undefined) {
+  if (!serifRegular || !serifSemiBold || !sansRegular || !sansMedium) {
     throw new Error("Cannot find the font path.");
   }
 
-  const [regularData, boldData] = await Promise.all([
-    fetch(experimental_getFontFileURL(regularFontPath, url)).then(res =>
-      res.arrayBuffer()
-    ),
-    fetch(experimental_getFontFileURL(boldFontPath, url)).then(res =>
-      res.arrayBuffer()
-    ),
-  ]);
+  const [serifRegularData, serifSemiBoldData, sansRegularData, sansMediumData] =
+    await Promise.all([
+      fetch(experimental_getFontFileURL(serifRegular, url)).then(res =>
+        res.arrayBuffer()
+      ),
+      fetch(experimental_getFontFileURL(serifSemiBold, url)).then(res =>
+        res.arrayBuffer()
+      ),
+      fetch(experimental_getFontFileURL(sansRegular, url)).then(res =>
+        res.arrayBuffer()
+      ),
+      fetch(experimental_getFontFileURL(sansMedium, url)).then(res =>
+        res.arrayBuffer()
+      ),
+    ]);
+
+  const cluster = getCluster(props.data.cluster);
+  const label = (cluster?.name ?? "Cited").toUpperCase();
 
   const svg = await satori(
     {
@@ -51,116 +65,144 @@ export const GET: APIRoute = async ({ props, url }) => {
       type: "div",
       props: {
         style: {
-          background: "#fefbfb",
+          background: "#fcfbf8",
+          color: "#14161b",
           width: "100%",
           height: "100%",
+          boxSizing: "border-box",
           display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          padding: "64px 72px",
+          fontFamily: "Inter",
+          border: "1px solid #e2dfd6",
         },
         children: [
           {
             type: "div",
             props: {
               style: {
-                position: "absolute",
-                top: "-1px",
-                right: "-1px",
-                boxSizing: "border-box",
-                border: "4px solid #000",
-                background: "#ecebeb",
-                opacity: "0.9",
-                borderRadius: "4px",
                 display: "flex",
-                justifyContent: "center",
-                margin: "2.5rem",
-                width: "88%",
-                height: "80%",
+                justifyContent: "space-between",
+                alignItems: "center",
+                fontSize: 22,
               },
+              children: [
+                {
+                  type: "span",
+                  props: {
+                    style: {
+                      fontWeight: 600,
+                      letterSpacing: "-0.02em",
+                      fontFamily: "Newsreader",
+                      fontSize: 30,
+                    },
+                    children: config.site.title,
+                  },
+                },
+                {
+                  type: "span",
+                  props: {
+                    style: {
+                      letterSpacing: "0.16em",
+                      color: "#5f6673",
+                      fontSize: 16,
+                    },
+                    children: "AI SEARCH FIELD GUIDE",
+                  },
+                },
+              ],
             },
           },
           {
             type: "div",
             props: {
               style: {
-                position: "relative",
-                boxSizing: "border-box",
-                border: "4px solid #000",
-                background: "#fefbfb",
-                borderRadius: "4px",
                 display: "flex",
-                justifyContent: "center",
-                margin: "2rem",
-                width: "88%",
-                height: "80%",
+                flexDirection: "column",
+                maxHeight: "360px",
+                overflow: "hidden",
               },
-              children: {
-                type: "div",
-                props: {
-                  style: {
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
-                    margin: "20px",
-                    width: "90%",
-                    height: "90%",
+              children: [
+                {
+                  type: "div",
+                  props: {
+                    style: {
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 14,
+                      marginBottom: 24,
+                    },
+                    children: [
+                      {
+                        type: "div",
+                        props: {
+                          style: {
+                            width: 44,
+                            height: 4,
+                            background: "#1f3fd0",
+                          },
+                        },
+                      },
+                      {
+                        type: "span",
+                        props: {
+                          style: {
+                            fontSize: 16,
+                            letterSpacing: "0.16em",
+                            color: "#1f3fd0",
+                            fontWeight: 500,
+                          },
+                          children: label,
+                        },
+                      },
+                    ],
                   },
-                  children: [
-                    {
-                      type: "p",
-                      props: {
-                        style: {
-                          fontSize: 72,
-                          fontWeight: "bold",
-                          margin: "17px 0 0",
-                          maxHeight: "80%",
-                          overflow: "hidden",
-                        },
-                        children: props.data.title,
-                      },
-                    },
-                    {
-                      type: "div",
-                      props: {
-                        style: {
-                          display: "flex",
-                          justifyContent: "space-between",
-                          width: "100%",
-                          marginBottom: "8px",
-                          fontSize: 28,
-                        },
-                        children: [
-                          {
-                            type: "span",
-                            props: {
-                              children: [
-                                "by ",
-                                {
-                                  type: "span",
-                                  props: {
-                                    style: {
-                                      overflow: "hidden",
-                                      fontWeight: "bold",
-                                    },
-                                    children: props.data.author,
-                                  },
-                                },
-                              ],
-                            },
-                          },
-                          {
-                            type: "span",
-                            props: {
-                              style: { overflow: "hidden", fontWeight: "bold" },
-                              children: config.site.title,
-                            },
-                          },
-                        ],
-                      },
-                    },
-                  ],
                 },
+                {
+                  type: "p",
+                  props: {
+                    style: {
+                      fontFamily: "Newsreader",
+                      fontSize: 62,
+                      lineHeight: 1.08,
+                      fontWeight: 600,
+                      letterSpacing: "-0.025em",
+                      margin: 0,
+                    },
+                    children: props.data.title,
+                  },
+                },
+              ],
+            },
+          },
+          {
+            type: "div",
+            props: {
+              style: {
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "flex-end",
+                borderTop: "1px solid #e2dfd6",
+                paddingTop: 22,
+                fontSize: 20,
+                color: "#5f6673",
               },
+              children: [
+                {
+                  type: "span",
+                  props: {
+                    children: `By ${props.data.author}`,
+                  },
+                },
+                {
+                  type: "span",
+                  props: {
+                    style: { color: "#14161b" },
+                    children: new URL(config.site.url).hostname,
+                  },
+                },
+              ],
             },
           },
         ],
@@ -172,15 +214,27 @@ export const GET: APIRoute = async ({ props, url }) => {
       embedFont: true,
       fonts: [
         {
-          name: "Google Sans Code",
-          data: regularData,
+          name: "Newsreader",
+          data: serifRegularData,
           weight: 400,
           style: "normal",
         },
         {
-          name: "Google Sans Code",
-          data: boldData,
-          weight: 700,
+          name: "Newsreader",
+          data: serifSemiBoldData,
+          weight: 600,
+          style: "normal",
+        },
+        {
+          name: "Inter",
+          data: sansRegularData,
+          weight: 400,
+          style: "normal",
+        },
+        {
+          name: "Inter",
+          data: sansMediumData,
+          weight: 500,
           style: "normal",
         },
       ],
