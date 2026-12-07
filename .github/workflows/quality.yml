@@ -69,7 +69,7 @@ jobs:
 
       - uses: lycheeverse/lychee-action@v2
         with:
-          args: --config lychee.toml --offline './dist/**/*.html'
+          args: --config lychee.toml --offline --root-dir ./dist './dist/**/*.html'
           fail: true
 
   external-links:
